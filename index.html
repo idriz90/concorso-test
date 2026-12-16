@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071a2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Concorso test">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Quiz verificati sulle fonti interne della Scuola Superiore Sant'Anna">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Concorso test</title>
+</head>
+<body>
+  <aside id="contestSidebar" class="contest-sidebar">
+    <div class="sidebar-title"><span>Concorsi</span><button id="addContestButton" aria-label="Aggiungi concorso">+</button></div>
+    <div id="contestList" class="contest-list"></div>
+    <p class="sidebar-security">● Archivio locale</p>
+  </aside>
+  <button id="sidebarBackdrop" class="sidebar-backdrop" aria-label="Chiudi concorsi"></button>
+  <button id="sidebarToggle" class="sidebar-toggle" aria-label="Apri concorsi">☰</button>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CONCORSO SANT'ANNA</p>
+      <h1>Concorso test</h1>
+    </div>
+    <div class="top-actions"><button id="networkButton" class="network-button" aria-label="Cambia modalità di rete">Offline</button><button id="themeButton" class="icon-button" aria-label="Cambia tema">◐</button></div>
+  </header>
+
+  <main>
+    <section id="homeView" class="view active">
+      <div class="hero-card">
+        <p class="kicker">BANCA DATI CON FONTI</p>
+        <h2>Studia. Verifica.<br>Ricorda.</h2>
+        <p>Ogni risposta è collegata alla riga integrale del PDF da cui deriva.</p>
+        <div class="hero-stats">
+          <div><strong id="questionCount">—</strong><span>quesiti</span></div>
+          <div><strong>6</strong><span>fonti</span></div>
+          <div><strong id="accuracyHome">—</strong><span>precisione</span></div>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <div><p class="eyebrow">ALLENAMENTO</p><h3>Scegli una modalità</h3></div>
+      </div>
+      <div class="mode-grid">
+        <button class="mode-card primary" data-mode="quick">
+          <span class="mode-icon">↗</span><strong>Test rapido</strong><small>10 domande casuali</small>
+        </button>
+        <button class="mode-card" data-mode="exam">
+          <span class="mode-icon">◎</span><strong>Simulazione</strong><small>30 domande · risultato finale</small>
+        </button>
+        <button class="mode-card" data-mode="mistakes">
+          <span class="mode-icon">↻</span><strong>Ripassa errori</strong><small>Solo i quesiti sbagliati</small>
+        </button>
+        <button class="mode-card" data-mode="category">
+          <span class="mode-icon">≡</span><strong>Per materia</strong><small>Scegli una fonte</small>
+        </button>
+      </div>
+
+      <div class="section-heading">
+        <div><p class="eyebrow">COPERTURA</p><h3>Fonti incluse</h3></div>
+      </div>
+      <div id="sourceCards" class="source-list"></div>
+    </section>
+
+    <section id="categoryView" class="view">
+      <button class="back-button" data-back>← Indietro</button>
+      <p class="eyebrow">SELEZIONA LA FONTE</p>
+      <h2 class="page-title">Allenamento mirato</h2>
+      <div id="categoryList" class="category-list"></div>
+    </section>
+
+    <section id="quizView" class="view">
+      <div class="quiz-header">
+        <button id="closeQuiz" class="icon-button" aria-label="Chiudi">×</button>
+        <div class="progress-copy"><span id="quizModeLabel">Test</span><strong><span id="currentNumber">1</span>/<span id="totalNumber">10</span></strong></div>
+        <button id="infoButton" class="icon-button" aria-label="Informazioni sulla fonte">i</button>
+      </div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <article class="question-card">
+        <div class="tags"><span id="categoryTag"></span><span id="sectionTag"></span></div>
+        <h2 id="questionText"></h2>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback" hidden></div>
+      </article>
+      <button id="nextButton" class="action-button" disabled>Conferma risposta</button>
+    </section>
+
+    <section id="resultView" class="view result-view">
+      <div id="resultRing" class="result-ring"><strong id="resultPercent">0%</strong><span>corrette</span></div>
+      <p class="eyebrow">SESSIONE COMPLETATA</p>
+      <h2 id="resultTitle">Risultato</h2>
+      <p id="resultCopy"></p>
+      <div class="result-actions">
+        <button id="retryButton" class="action-button">Riprova</button>
+        <button id="homeButton" class="secondary-button">Torna alla home</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="sourceDialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Chiudi">×</button></form>
+    <p class="eyebrow">FONTE VERIFICATA</p>
+    <h3 id="sourceDocument"></h3>
+    <p id="sourcePage" class="source-page"></p>
+    <blockquote id="sourceLine"></blockquote>
+    <p class="dialog-note">La risposta corretta è ricavata letteralmente da questa riga del documento.</p>
+  </dialog>
+
+  <dialog id="contestDialog" class="contest-dialog">
+    <form id="contestForm">
+      <button type="button" class="dialog-close" id="closeContestDialog" aria-label="Chiudi">×</button>
+      <p class="eyebrow">NUOVO CONCORSO</p>
+      <h3>Importa le fonti</h3>
+      <label>Nome del concorso<input id="contestName" required maxlength="80" placeholder="Es. Funzionario amministrativo"></label>
+      <label>Documenti PDF<input id="contestFiles" required type="file" accept="application/pdf,.pdf" multiple></label>
+      <p class="dialog-note">I file vengono elaborati sul dispositivo e non sono caricati online. Sono supportati PDF contenenti testo; le scansioni richiedono OCR.</p>
+      <div id="importProgress" class="import-progress" hidden><span></span><p>Analisi dei PDF in corso…</p></div>
+      <button class="action-button" type="submit">Genera quiz</button>
+    </form>
+  </dialog>
+
+  <nav class="bottom-nav" aria-label="Navigazione">
+    <button class="nav-item active" data-nav="homeView"><span>⌂</span>Home</button>
+    <button class="nav-item" data-nav="categoryView"><span>▦</span>Materie</button>
+  </nav>
+  <script src="questions.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
