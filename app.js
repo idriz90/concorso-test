@@ -325,24 +325,27 @@ async function showSource(){
       canvas.height=Math.ceil(viewport.height);
       const context=canvas.getContext('2d');
       await page.render({canvasContext:context,viewport}).promise;
-      context.strokeStyle='#c31831';
-      context.lineWidth=Math.max(2,viewport.scale);
-      let firstUnderline=viewport.height;
+      context.globalCompositeOperation='multiply';
+      context.fillStyle='rgba(255, 227, 41, 0.6)';
+      let firstHighlight=viewport.height;
       for(const item of matches){
-        const x=item.transform[4],y=item.transform[5]-Math.max(1,item.height*.14);
-        const start=viewport.convertToViewportPoint(x,y);
-        firstUnderline=Math.min(firstUnderline,start[1]);
-        context.beginPath();
-        context.moveTo(...start);
-        context.lineTo(...viewport.convertToViewportPoint(x+item.width,y));
-        context.stroke();
+        const [,,,,x,y]=item.transform;
+        const height=Math.abs(item.height)||Math.abs(item.transform[3]);
+        const highlight=viewport.convertToViewportRectangle([
+          x,y-height*.18,x+item.width,y+height*.82,
+        ]);
+        const left=Math.min(highlight[0],highlight[2]);
+        const top=Math.min(highlight[1],highlight[3]);
+        firstHighlight=Math.min(firstHighlight,top);
+        context.fillRect(left,top,Math.abs(highlight[2]-highlight[0]),Math.abs(highlight[3]-highlight[1]));
       }
+      context.globalCompositeOperation='source-over';
       if(!current())return;
       if(attach)await sourceFile(contestId,source.document,file);
       if(!current())return;
       box.replaceChildren(canvas);
       box.hidden=false;
-      box.scrollTop=matches.length?Math.max(0,firstUnderline*canvas.clientHeight/canvas.height-box.clientHeight/3):0;
+      box.scrollTop=matches.length?Math.max(0,firstHighlight*canvas.clientHeight/canvas.height-box.clientHeight/3):0;
       $('#attachPdf').hidden=true;
       status.textContent=matches.length?'':'Pagina originale disponibile. Consulta la citazione sotto la pagina per individuare il passaggio.';
     } finally {await task.destroy();}
