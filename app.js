@@ -163,13 +163,44 @@ async function init(){
   if(!data)throw new Error('Banca dati locale non disponibile.');
   state.all=data.questions.filter(q=>q.verified);loadStats();
   const saved=await dbGetAllContests();state.contests=[{id:'santanna',name:"Sant'Anna · Funzionario",questionCount:state.all.length,sourceCount:6},...saved];renderContests();renderHome();
-  if(location.protocol!=='file:'&&'serviceWorker'in navigator){const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'all'});await navigator.serviceWorker.ready;sendNetworkMode();}
+  if(location.protocol!=='file:'&&'serviceWorker'in navigator&&!navigator.serviceWorker.controller){
+    await navigator.serviceWorker.register('./sw.js',{updateViaCache:'all'});
+  }
 }
 
-function isOnlineMode(){return localStorage.getItem('quizNetworkMode')==='online';}
-function renderNetworkMode(){const online=isOnlineMode(),button=$('#networkButton');button.textContent=online?'Online':'Offline';button.classList.toggle('online',online);button.title=online?'Gli aggiornamenti sono consentiti':'La PWA usa soltanto i file locali';}
-function sendNetworkMode(){navigator.serviceWorker?.controller?.postMessage({type:'SET_MODE',online:isOnlineMode()});}
-function toggleNetworkMode(){localStorage.setItem('quizNetworkMode',isOnlineMode()?'offline':'online');renderNetworkMode();sendNetworkMode();}
+async function checkUpdates(){
+  const button = $('#updateButton');
+  const status = $('#updateStatus');
+  const worker = navigator.serviceWorker?.controller;
+  status.hidden = false;
+  if (!worker) {
+    status.textContent = 'App offline in preparazione. Riaprila e riprova.';
+    return;
+  }
+  button.disabled = true;
+  status.textContent = 'Controllo della versione pubblicata…';
+  const channel = new MessageChannel();
+  let timeout;
+  try {
+    const result = await new Promise((resolve, reject) => {
+      timeout = setTimeout(() => reject(new Error('Il controllo impiega più del previsto. Riprova tra poco.')), 120000);
+      channel.port1.onmessage = event => resolve(event.data);
+      worker.postMessage({type: 'CHECK_UPDATE'}, [channel.port2]);
+    });
+    if (result.error) throw new Error(result.error);
+    if (result.changed) {
+      status.textContent = 'Aggiornamento pronto. Riapri l’app quando hai terminato il quiz.';
+    } else {
+      status.textContent = 'Hai già la versione più recente.';
+    }
+  } catch (error) {
+    status.textContent = `Controllo non riuscito. ${error.message}`;
+  } finally {
+    clearTimeout(timeout);
+    channel.port1.close();
+    button.disabled = false;
+  }
+}
 
 $$('[data-mode]').forEach(b=>b.onclick=()=>b.dataset.mode==='category'?showView('categoryView'):startQuiz(b.dataset.mode));
 $$('[data-nav]').forEach(b=>b.onclick=()=>showView(b.dataset.nav));$$('[data-back]').forEach(b=>b.onclick=()=>showView('homeView'));
@@ -181,5 +212,5 @@ $('#addContestButton').onclick=()=>{closeSidebar();$('#contestDialog').showModal
 $('#closeContestDialog').onclick=()=>$('#contestDialog').close();$('#contestForm').onsubmit=importContest;
 $('#sidebarToggle').onclick=()=>{const open=!$('#contestSidebar').classList.contains('open');$('#contestSidebar').classList.toggle('open',open);$('#sidebarBackdrop').classList.toggle('show',open);};
 $('#sidebarBackdrop').onclick=closeSidebar;
-$('#networkButton').onclick=toggleNetworkMode;renderNetworkMode();
+$('#updateButton').onclick=checkUpdates;
 init().catch(err=>{document.body.innerHTML=`<main><h1>Errore di caricamento</h1><p>${err.message}</p></main>`;});

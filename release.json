@@ -1,0 +1,16 @@
+{
+  "files": {
+    "index.html": "a45dde7993953dd443a0e9149f1526d8b00ae8ba7ff72d5b8ab7806ef8c32e9f",
+    "styles.css": "06c225034a7adc2585d06cecacac5b442d20893055e9fd67ce2de0da734c1cc5",
+    "app.js": "01c71ffe9c86531abae5cb2643ad30b0dfadffce05b00d431d66e76bbc1e30b3",
+    "questions.js": "e5ac61e8052abdd456614bd35e3580f1a24d25bc6dfd7db855e0deea97f2f636",
+    "questions.json": "70c1246ee0c6ac117591a28c1728a02244b170b9d6e7ede390ca2d11259d95df",
+    "manifest.webmanifest": "613bc39a6d32ccc514beae3a46cb7227aa5ba8115fcc3bb43f80a6d35019e904",
+    "icon.svg": "445561065ecdd1317324878b63aaa558e7afc4ed7a02b87804e0b7a7ba88949f",
+    "icon-192.png": "85691fbdfa8fbb2fed2fb273d2e4ef34cede60b142a04557181f3d1371d29765",
+    "icon-512.png": "fad5bcb85a098c998e20f24a5e9428a08a18f50b577730f0ead94f4702237382",
+    "apple-touch-icon.png": "8f033c88189f21d12bcc8fdee0303010f1d6557d884ae1af101f51f481da860f",
+    "vendor/pdfjs/pdf.min.mjs": "27fc2a057a00f92a4334ad06e17dbd7259912954e9fb7f76400bcca5fd190a9c",
+    "vendor/pdfjs/pdf.worker.min.mjs": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36"
+  }
+}
