@@ -82,9 +82,38 @@ async function sourceFile(contestId,document,file){
     });
   }finally{db.close();}
 }
+async function unlockPack(bytes){
+  const magic='CQENC001';
+  const decoder=new TextDecoder();
+  if(decoder.decode(bytes.slice(0,8))!==magic)return bytes;
+  if(bytes.byteLength<53)throw new Error('Pacchetto cifrato incompleto.');
+  const dialog=$('#packPasswordDialog');
+  const field=$('#packPassword');
+  field.value='';
+  dialog.returnValue='';
+  dialog.showModal();
+  await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+  const passphrase=field.value;
+  field.value='';
+  if(dialog.returnValue!=='unlock')return null;
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({
+    name:'PBKDF2',hash:'SHA-256',salt:bytes.slice(8,24),iterations:600000,
+  },material,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{
+    return await crypto.subtle.decrypt({
+      name:'AES-GCM',iv:bytes.slice(24,36),additionalData:bytes.slice(0,36),
+    },key,bytes.slice(36));
+  }catch{
+    throw new Error('Passphrase errata o pacchetto cifrato danneggiato.');
+  }
+}
+
 async function importSantannaPack(file){
   if(file.size<4 || file.size>25*1024*1024)throw new Error('Dimensione del pacchetto non valida.');
-  const bytes=await file.arrayBuffer();
+  const bytes=await unlockPack(await file.arrayBuffer());
+  if(!bytes)return 0;
+  if(bytes.byteLength<4)throw new Error('Pacchetto Sant’Anna non valido.');
   const headerSize=new DataView(bytes).getUint32(0);
   if(headerSize<2 || headerSize>16384 || 4+headerSize>=bytes.byteLength)throw new Error('Pacchetto Sant’Anna non valido.');
   const {format,files}=JSON.parse(new TextDecoder().decode(bytes.slice(4,4+headerSize)));
@@ -419,7 +448,7 @@ $('#santannaPackInput').onchange=async event=>{
   status.textContent='Verifica e salvataggio dei PDF sul dispositivo…';
   try{
     const count=await importSantannaPack(file);
-    status.textContent=`${count} PDF Sant’Anna disponibili offline.`;
+    status.textContent=count?`${count} PDF Sant’Anna disponibili offline.`:'Importazione annullata.';
   }catch(error){status.textContent=`Importazione non riuscita. ${error.message}`;}
   finally{input.value='';button.disabled=false;}
 };

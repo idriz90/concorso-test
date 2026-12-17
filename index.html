@@ -109,6 +109,15 @@
     </section>
   </main>
 
+  <dialog id="packPasswordDialog" aria-labelledby="packPasswordTitle">
+    <form method="dialog">
+      <h3 id="packPasswordTitle">Sblocca il pacchetto PDF</h3>
+      <label>Passphrase <input id="packPassword" type="password" autocomplete="off" required autofocus></label>
+      <button value="unlock" class="action-button">Sblocca e importa</button>
+      <button value="cancel" class="secondary-button" formnovalidate>Annulla</button>
+    </form>
+  </dialog>
+
   <dialog id="sourceDialog" aria-labelledby="sourceDocument">
     <form method="dialog" class="source-toolbar"><button class="secondary-button" autofocus>← Indietro al quiz</button></form>
     <p class="eyebrow">FONTE VERIFICATA</p>
