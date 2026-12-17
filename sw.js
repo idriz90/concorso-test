@@ -4,6 +4,8 @@ const META_CACHE = 'concorsi-update-state';
 const scope = self.registration.scope;
 const releaseUrl = new URL('release.json', scope).href;
 const activeKey = new URL('__active_release__', scope).href;
+const migrationUrl = new URL('__aggiorna__', scope).href;
+const migrationScriptUrl = new URL('__aggiorna__.js', scope).href;
 const assets = [
   'index.html', 'styles.css', 'app.js', 'questions.js', 'questions.json',
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
@@ -21,7 +23,7 @@ async function fileDigest(response, path) {
 }
 
 async function installRelease() {
-  const network = {cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(90000)};
+  const network = {cache: 'no-store', redirect: 'error'};
   const response = await fetch(releaseUrl, network);
   if (!response.ok) throw new Error('Versione pubblicata non disponibile.');
   const bytes = await response.arrayBuffer();
@@ -65,10 +67,23 @@ async function installRelease() {
   return true;
 }
 
+async function findLocalCache() {
+  const metadata = await caches.open(META_CACHE);
+  const active = await metadata.match(activeKey);
+  const names = [active && await active.text(), BOOT_CACHE, 'concorsi-quiz-v4', 'concorsi-quiz-v3'];
+  for (const name of names.filter(Boolean)) {
+    const index = await caches.match(new URL('index.html', scope), {cacheName: name});
+    const home = index || await caches.match(scope, {cacheName: name});
+    if (home) return {name, home};
+  }
+  return null;
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(BOOT_CACHE).then(cache => cache.addAll(
-    assets.map(path => new Request(new URL(path, scope), {cache: 'reload'})),
-  )));
+  event.waitUntil((async () => {
+    // Existing installations keep their assets until the user checks for an update.
+    if (await findLocalCache()) await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
@@ -86,10 +101,60 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(scope)) return;
   event.respondWith((async () => {
-    const metadata = await caches.open(META_CACHE);
-    const active = await metadata.match(activeKey);
-    const cache = await caches.open(active ? await active.text() : BOOT_CACHE);
-    const url = event.request.mode === 'navigate' ? new URL('index.html', scope) : event.request;
-    return await cache.match(url) || new Response('Risorsa non disponibile offline', {status: 503});
+    const local = await findLocalCache();
+    if (event.request.url === migrationScriptUrl) return new Response(migrationScript, {
+      headers: {'Content-Type': 'text/javascript; charset=utf-8'},
+    });
+    if (event.request.url === migrationUrl || (!local && event.request.mode === 'navigate')) {
+      return new Response(migrationPage, {headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      }});
+    }
+    if (!local) return new Response('Risorsa non disponibile offline', {status: 503});
+    if (event.request.mode === 'navigate') {
+      const html = await local.home.clone().text();
+      if (html.includes('id="updateButton"')) return local.home;
+      const link = '<p><a href="./__aggiorna__">Controlla aggiornamenti</a></p>';
+      return new Response(html.replace('</header>', '</header>' + link), {
+        headers: {'Content-Type': 'text/html; charset=utf-8'},
+      });
+    }
+    return await caches.match(event.request, {cacheName: local.name}) ||
+      new Response('Risorsa non disponibile offline', {status: 503});
   })());
 });
+
+const migrationPage = `<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aggiorna Concorso test</title>
+<style>body{font:1rem system-ui;max-width:38rem;margin:3rem auto;padding:0 1rem}button{font:inherit;padding:.8rem}p{line-height:1.5}</style>
+<main><h1>Concorso test</h1>
+<p>Premi per controllare la versione pubblicata e scaricare i file se necessario.</p>
+<button id="check">Controlla aggiornamenti</button>
+<p id="status" role="status"></p><a href="./">Torna all’app</a></main>
+<script src="./__aggiorna__.js" defer></script></html>`;
+
+const migrationScript = `
+const button = document.querySelector('#check');
+const status = document.querySelector('#status');
+button.onclick = () => {
+  const worker = navigator.serviceWorker.controller;
+  if (!worker) {
+    status.textContent = 'Riapri la pagina e riprova.';
+    return;
+  }
+  button.disabled = true;
+  status.textContent = 'Controllo in corso…';
+  const channel = new MessageChannel();
+  const timer = setTimeout(() => finish('Il controllo impiega più del previsto. Riprova tra poco.'), 120000);
+  function finish(error) {
+    clearTimeout(timer);
+    channel.port1.close();
+    button.disabled = false;
+    if (error) status.textContent = error;
+    else location.replace('./');
+  }
+  channel.port1.onmessage = event => finish(event.data.error);
+  worker.postMessage({type: 'CHECK_UPDATE'}, [channel.port2]);
+};`;
