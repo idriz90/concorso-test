@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Concorso test">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/idriz90/concorso-test/main/SantAnna-fonti-cifrato.concorso; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Quiz verificati sulle fonti interne della Scuola Superiore Sant'Anna">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -67,17 +67,20 @@
         <div><p class="eyebrow">COPERTURA</p><h3>Fonti incluse</h3></div>
       </div>
       <div id="sourceCards" class="source-list"></div>
-      <div id="santannaPackArea">
-        <button id="santannaPackButton" class="secondary-button">Importa pacchetto PDF Sant’Anna</button>
-        <input id="santannaPackInput" type="file" hidden>
-        <p id="santannaPackStatus" role="status"></p>
-      </div>
     </section>
 
     <section id="categoryView" class="view">
       <button class="back-button" data-back>← Indietro</button>
       <p class="eyebrow">SELEZIONA LA FONTE</p>
       <h2 class="page-title">Allenamento mirato</h2>
+      <div id="santannaPackArea">
+        <h3>PDF Sant’Anna</h3>
+        <button id="santannaDownloadButton" class="action-button">Scarica e decifra</button>
+        <button id="santannaSaveButton" class="action-button" hidden>Importa nell’app</button>
+        <button id="santannaPackButton" class="secondary-button">Scegli un pacchetto da File</button>
+        <input id="santannaPackInput" type="file" hidden>
+        <p id="santannaPackStatus" role="status"></p>
+      </div>
       <div id="categoryList" class="category-list"></div>
     </section>
 

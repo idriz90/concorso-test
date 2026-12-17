@@ -109,10 +109,14 @@ async function unlockPack(bytes){
   }
 }
 
-async function importSantannaPack(file){
+async function prepareSantannaPack(file,requireEncrypted=false){
   if(file.size<4 || file.size>25*1024*1024)throw new Error('Dimensione del pacchetto non valida.');
-  const bytes=await unlockPack(await file.arrayBuffer());
-  if(!bytes)return 0;
+  const contents=await file.arrayBuffer();
+  if(requireEncrypted && new TextDecoder().decode(contents.slice(0,8))!=='CQENC001'){
+    throw new Error('Il file pubblicato non è il pacchetto cifrato previsto.');
+  }
+  const bytes=await unlockPack(contents);
+  if(!bytes)return null;
   if(bytes.byteLength<4)throw new Error('Pacchetto Sant’Anna non valido.');
   const headerSize=new DataView(bytes).getUint32(0);
   if(headerSize<2 || headerSize>16384 || 4+headerSize>=bytes.byteLength)throw new Error('Pacchetto Sant’Anna non valido.');
@@ -131,6 +135,10 @@ async function importSantannaPack(file){
     offset+=size;
   }
   if(expected.size || offset!==bytes.byteLength)throw new Error('Il pacchetto è incompleto o contiene dati inattesi.');
+  return records;
+}
+
+async function saveSantannaPack(records){
   const db=await openDb();
   try{
     await new Promise((resolve,reject)=>{
@@ -438,18 +446,62 @@ $('#sidebarToggle').onclick=()=>{const open=!$('#contestSidebar').classList.cont
 $('#sidebarBackdrop').onclick=closeSidebar;
 $('#updateButton').onclick=checkUpdates;
 $('#networkButton').onclick=toggleOnline;
+const santannaPackUrl='https://raw.githubusercontent.com/idriz90/concorso-test/main/SantAnna-fonti-cifrato.concorso';
+let pendingSantannaPack=null;
+function setPackBusy(busy){
+  for(const id of ['santannaDownloadButton','santannaPackButton','santannaSaveButton']){
+    $('#'+id).disabled=busy;
+  }
+}
+async function stageSantannaPack(getFile,download=false){
+  const status=$('#santannaPackStatus');
+  if(download&&!onlineMode){
+    status.textContent='Prima rendi Online l’app dal tasto Offline.';
+    return;
+  }
+  setPackBusy(true);
+  pendingSantannaPack=null;
+  $('#santannaSaveButton').hidden=true;
+  status.textContent=download?'Download del pacchetto cifrato…':'Verifica del pacchetto…';
+  try{
+    const file=await getFile();
+    status.textContent='Sblocco e verifica del pacchetto…';
+    pendingSantannaPack=await prepareSantannaPack(file,download);
+    if(pendingSantannaPack){
+      $('#santannaSaveButton').hidden=false;
+      status.textContent=`${pendingSantannaPack.length} PDF pronti. Tocca «Importa nell’app» per salvarli sul telefono.`;
+    }else status.textContent='Sblocco annullato.';
+  }catch(error){status.textContent=`Pacchetto non disponibile. ${error.message}`;}
+  finally{setPackBusy(false);}
+}
+$('#santannaDownloadButton').onclick=()=>stageSantannaPack(async()=>{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),90000);
+  try{
+    const response=await fetch(santannaPackUrl,{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+    if(response.status===404)throw new Error('Verifica che SantAnna-fonti-cifrato.concorso sia nella cartella principale del ramo main.');
+    if(!response.ok)throw new Error(`Download non riuscito (HTTP ${response.status}).`);
+    return await response.blob();
+  }finally{clearTimeout(timeout);}
+},true);
 $('#santannaPackButton').onclick=()=>$('#santannaPackInput').click();
 $('#santannaPackInput').onchange=async event=>{
   const input=event.currentTarget;
   const file=input.files[0];
   if(!file)return;
-  const button=$('#santannaPackButton'),status=$('#santannaPackStatus');
-  button.disabled=true;
-  status.textContent='Verifica e salvataggio dei PDF sul dispositivo…';
+  try{await stageSantannaPack(()=>file);}
+  finally{input.value='';}
+};
+$('#santannaSaveButton').onclick=async()=>{
+  if(!pendingSantannaPack)return;
+  const status=$('#santannaPackStatus');
+  setPackBusy(true);
   try{
-    const count=await importSantannaPack(file);
-    status.textContent=count?`${count} PDF Sant’Anna disponibili offline.`:'Importazione annullata.';
-  }catch(error){status.textContent=`Importazione non riuscita. ${error.message}`;}
-  finally{input.value='';button.disabled=false;}
+    const count=await saveSantannaPack(pendingSantannaPack);
+    pendingSantannaPack=null;
+    $('#santannaSaveButton').hidden=true;
+    status.textContent=`${count} PDF Sant’Anna disponibili offline.`;
+  }catch(error){status.textContent=`Salvataggio non riuscito. ${error.message}`;}
+  finally{setPackBusy(false);}
 };
 init().catch(err=>{document.body.innerHTML=`<main><h1>Errore di caricamento</h1><p>${err.message}</p></main>`;});
