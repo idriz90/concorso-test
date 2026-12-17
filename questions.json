@@ -1,0 +1,577 @@
+{
+  "version": 2,
+  "questions": [
+    {
+      "id": "logica-0001",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Statuto",
+      "subcategory": "Identità della Scuola",
+      "question": "In quale città ha sede legale la Scuola?",
+      "options": [
+        "Lucca",
+        "Siena",
+        "Firenze",
+        "Pisa"
+      ],
+      "correctIndex": 3,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Statuto Scuola Superiore Sant’Anna.pdf",
+        "page": 3,
+        "line": "1. La Scuola ha la sede legale in Pisa e può utilizzare nei rapporti esterni ed interni la denominazione"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0002",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Statuto",
+      "subcategory": "Regolamenti",
+      "question": "Quale maggioranza serve al Senato accademico per approvare il Regolamento generale?",
+      "options": [
+        "Due terzi dei componenti",
+        "Unanimità dei componenti",
+        "Tre quarti dei componenti",
+        "Maggioranza semplice dei presenti"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Statuto Scuola Superiore Sant’Anna.pdf",
+        "page": 7,
+        "line": "1. Il Regolamento generale è approvato a maggioranza dei 2/3 dei componenti del Senato accademico ed è"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0003",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Statuto",
+      "subcategory": "Programmazione",
+      "question": "Quali organi devono approvare il programma triennale?",
+      "options": [
+        "Senato accademico e Consiglio di amministrazione",
+        "Rettore e Direttore generale",
+        "Solo il Senato accademico",
+        "Solo il Consiglio di amministrazione"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Statuto Scuola Superiore Sant’Anna.pdf",
+        "page": 8,
+        "line": "5. Il programma triennale è approvato dal Senato accademico e dal Consiglio di amministrazione su"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0004",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Statuto",
+      "subcategory": "Rettorato",
+      "question": "Chi emana il decreto di nomina del Rettore della Scuola?",
+      "options": [
+        "Il decano del Senato accademico",
+        "Il Presidente del Consiglio di amministrazione",
+        "Il Ministro dell’Università e della Ricerca",
+        "Il Direttore generale"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Statuto Scuola Superiore Sant’Anna.pdf",
+        "page": 9,
+        "line": "4. La/il Rettrice/Rettore è nominata/o con decreto del Ministro dell’Università e della Ricerca, dura in carica"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0005",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice etico",
+      "subcategory": "Comitato Garante",
+      "question": "A quale organo spetta nominare il Comitato Garante del Codice etico?",
+      "options": [
+        "Nucleo di Valutazione",
+        "Consiglio di amministrazione",
+        "Comitato Unico di Garanzia",
+        "Senato accademico"
+      ],
+      "correctIndex": 3,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice Etico della comunità universitaria della Scuola Superiore Sant'Anna.pdf",
+        "page": 18,
+        "line": "1. Il Senato accademico nomina il Comitato Garante per l’attuazione del presente Codice, di seguito"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0006",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice etico",
+      "subcategory": "Comitato Garante",
+      "question": "Che maggioranza occorre perché il Comitato Garante deliberi?",
+      "options": [
+        "Due terzi degli aventi diritto al voto",
+        "Maggioranza semplice dei soli votanti",
+        "Maggioranza assoluta degli aventi diritto al voto",
+        "Unanimità degli aventi diritto al voto"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice Etico della comunità universitaria della Scuola Superiore Sant'Anna.pdf",
+        "page": 18,
+        "line": "6. Il Comitato Garante delibera a maggioranza assoluta delle/degli aventi diritto al voto."
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0007",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice etico",
+      "subcategory": "Comitato Garante",
+      "question": "Alla scadenza del mandato, un rappresentante del personale docente nel Comitato Garante può essere confermato subito?",
+      "options": [
+        "Sì, con una delibera del Senato",
+        "Sì, con il consenso del Comitato",
+        "No, il rinnovo o la rielezione immediati sono esclusi",
+        "Sì, se non ha svolto altri mandati"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice Etico della comunità universitaria della Scuola Superiore Sant'Anna.pdf",
+        "page": 18,
+        "line": "2. I soggetti di cui alle lettere b), c), d), e), f), g) durano in carica tre anni fino alla data del 31/10\ndell’ultimo anno del mandato triennale e non sono immediatamente rieleggibili/rinnovabili."
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0008",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice etico",
+      "subcategory": "Consigliere di fiducia",
+      "question": "A chi spetta nominare il Consigliere di fiducia, sentito il Comitato Unico di Garanzia?",
+      "options": [
+        "Alla Rettrice o al Rettore",
+        "Al Direttore generale",
+        "Al Comitato Garante",
+        "Al Senato accademico"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice Etico della comunità universitaria della Scuola Superiore Sant'Anna.pdf",
+        "page": 19,
+        "line": "2. La/Il Consigliera/e di fiducia è nominata/o ogni tre anni, con incarico che può essere rinnovato,\ndalla Rettrice o dal Rettore, sentito il Comitato Unico di Garanzia, tra i soggetti dichiarati idonei dal\nSenato accademico. Requisiti necessari alla valutazione di idoneità sono il possesso di doti personali,"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0009",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice etico",
+      "subcategory": "Consigliere di fiducia",
+      "question": "Il Consigliere di fiducia può votare nel Comitato Garante?",
+      "options": [
+        "Sì, con voto deliberativo",
+        "No, partecipa di diritto senza diritto di voto",
+        "Sì, con voto decisivo in caso di parità",
+        "Sì, purché il Comitato lo autorizzi"
+      ],
+      "correctIndex": 1,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice Etico della comunità universitaria della Scuola Superiore Sant'Anna.pdf",
+        "page": 19,
+        "line": "a. è membro di diritto del Comitato Garante di cui all’art. 30 del presente Codice, senza diritto\ndi voto;"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0010",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice di comportamento",
+      "subcategory": "Regali",
+      "question": "Ai soli fini della soglia di modico valore, quale importo massimo vale anche per un regalo sotto forma di sconto?",
+      "options": [
+        "500 euro",
+        "100 euro",
+        "150 euro",
+        "250 euro"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice_di_comportamento.pdf",
+        "page": 3,
+        "line": "modico valore i regali il cui valore non sia superiore ad\n€ 150,00 anche sotto forma di sconto. Il lavoratore non"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0011",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice di comportamento",
+      "subcategory": "Regali",
+      "question": "Nel calcolo del limite annuale per regali e altre utilità, come vanno trattati gli inviti a pranzo o a cena?",
+      "options": [
+        "Gli inviti sono esclusi dal calcolo",
+        "Vanno conteggiati nel limite",
+        "Conta solo il valore degli inviti a cena",
+        "Si applica agli inviti un limite annuale separato"
+      ],
+      "correctIndex": 1,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice_di_comportamento.pdf",
+        "page": 3,
+        "line": "valore complessivo superiore ad € 500,00 nell’arco\ndell’anno. Rientrano in tale limite anche inviti a pranzo\no a cena. Il lavoratore non può ricever e, per sé o per"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0012",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice di comportamento",
+      "subcategory": "Conflitti di interessi",
+      "question": "Un privato ha avuto un interesse economico significativo in decisioni dell’ufficio del lavoratore un anno fa. Il lavoratore può accettare un incarico di collaborazione da quel privato?",
+      "options": [
+        "Sì, se la collaborazione si svolge fuori dall’ufficio",
+        "Sì, conta solo un interesse tuttora in corso",
+        "No, il divieto considera anche il biennio precedente",
+        "Sì, il divieto riguarda solo i sei mesi precedenti"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice_di_comportamento.pdf",
+        "page": 4,
+        "line": "Codice di comportamento nazionale, il lavoratore non\naccetta incarichi di collaborazione da soggetti privati\nche abbiano o abbiano avuto nel biennio precedente un\ninteresse economico significativo in decisioni o attività\ninerenti lo stesso ufficio di appartenenza. Ai fini del"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0013",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice di comportamento",
+      "subcategory": "Beni della Scuola",
+      "question": "Un lavoratore può prestare a un terzo, anche solo temporaneamente, un bene ricevuto per ragioni di servizio?",
+      "options": [
+        "Solo nei casi previsti dalla legge",
+        "Sempre, se il prestito è gratuito",
+        "Sempre, se il prestito dura meno di un giorno",
+        "Sempre, se il terzo firma una ricevuta"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice_di_comportamento.pdf",
+        "page": 8,
+        "line": "normativa applicabile. Il lavoratore non cede, nemmeno\ntemporaneamente, a terzi i beni suddetti, salvo i casi\nprevisti dalla legge."
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0014",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Codice di comportamento",
+      "subcategory": "Aggiornamento del Codice",
+      "question": "Quale organo esprime un parere obbligatorio sulla proposta di aggiornamento del Codice?",
+      "options": [
+        "Collegio dei revisori",
+        "Consiglio degli studenti",
+        "Comitato Unico di Garanzia",
+        "Nucleo di Valutazione"
+      ],
+      "correctIndex": 3,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Codice_di_comportamento.pdf",
+        "page": 12,
+        "line": "propone l'aggiornamento del presente Codice, sul quale\nrende parere obbligatorio anche il Nucleo di\nValutazione. Il Responsabile della prevenzione della"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0015",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Regolamento Istituto di Management",
+      "subcategory": "Direzione di Istituto",
+      "question": "Quanto dura un mandato del Direttore dell’Istituto di Management?",
+      "options": [
+        "Cinque anni",
+        "Quattro anni",
+        "Due anni",
+        "Tre anni"
+      ],
+      "correctIndex": 3,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Regolamento interno dell'Istituto di Management.pdf",
+        "page": 4,
+        "line": "8. La/il Direttrice/Direttore è nominato con decreto della Rettrice/Rettore, dura in carica tre anni e può essere"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0016",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Regolamento Istituto di Management",
+      "subcategory": "Consiglio di Istituto",
+      "question": "Quale atto di programmazione è espressamente approvato dal Consiglio di Istituto?",
+      "options": [
+        "Piano Triennale di Istituto",
+        "Piano nazionale anticorruzione",
+        "Bilancio annuale della Scuola",
+        "Codice etico della Scuola"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Regolamento interno dell'Istituto di Management.pdf",
+        "page": 7,
+        "line": "b. approva il Piano Triennale di Istituto;"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0017",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Regolamento Istituto di Management",
+      "subcategory": "IAB-Istituto",
+      "question": "Quale organo nomina i componenti dell’IAB-Istituto?",
+      "options": [
+        "Senato accademico",
+        "Giunta di Istituto",
+        "Consiglio di Istituto",
+        "Direttore generale"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Regolamento interno dell'Istituto di Management.pdf",
+        "page": 8,
+        "line": "2. I componenti dello IAB-Istituto sono nominati dal Senato accademico per un periodo di tre anni nel numero"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0018",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Regolamento Istituto di Management",
+      "subcategory": "IAB-Istituto",
+      "question": "Chi convoca le riunioni dell’IAB-Istituto?",
+      "options": [
+        "La Rettrice o il Rettore",
+        "Il Direttore generale",
+        "Il Senato accademico",
+        "La Direttrice o il Direttore di Istituto"
+      ],
+      "correctIndex": 3,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "Regolamento interno dell'Istituto di Management.pdf",
+        "page": 8,
+        "line": "3. Lo IAB-Istituto si riunisce su convocazione della/del Direttrice/Direttore di Istituto."
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0019",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Salute e sicurezza",
+      "subcategory": "Datore di lavoro",
+      "question": "Quale figura sanitaria è espressamente indicata tra le nomine del Rettore in qualità di datore di lavoro?",
+      "options": [
+        "Medico del pronto soccorso territoriale",
+        "Direttore sanitario dell’ASL",
+        "Medico competente",
+        "Medico di medicina generale di ogni lavoratore"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "regolamento_del_sistema_di_gestione_per_la_salute_e_la_sicurezza_dei_lavoratori_sul_luogo_di_lavoro.pdf",
+        "page": 5,
+        "line": "- la nomina del Medico Competente;"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0020",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Salute e sicurezza",
+      "subcategory": "Organismo di vigilanza",
+      "question": "Un OdV composto da tre persone può includere due persone esterne alla Scuola?",
+      "options": [
+        "Sì, se una delle due è presidente",
+        "No, al massimo una può essere esterna",
+        "Sì, purché la terza sia interna",
+        "Sì, con l’approvazione del Medico competente"
+      ],
+      "correctIndex": 1,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "regolamento_del_sistema_di_gestione_per_la_salute_e_la_sicurezza_dei_lavoratori_sul_luogo_di_lavoro.pdf",
+        "page": 18,
+        "line": "5. L’OdV della Scuola è composto da tre componenti di cui solo uno può essere esterno alla\nScuola. In ogni caso è necessario che i componenti dell’OdV non si trovino in situazioni di"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0021",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Salute e sicurezza",
+      "subcategory": "Organismo di vigilanza",
+      "question": "Quale strumento il regolamento indica come fondamentale per la vigilanza dell’OdV sul sistema?",
+      "options": [
+        "La sola riunione periodica",
+        "Il registro delle presenze",
+        "L’audit di sistema",
+        "Il bilancio annuale della Scuola"
+      ],
+      "correctIndex": 2,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "regolamento_del_sistema_di_gestione_per_la_salute_e_la_sicurezza_dei_lavoratori_sul_luogo_di_lavoro.pdf",
+        "page": 18,
+        "line": "8. L’OdV utilizzerà l’audit di sistema di cui al precedente art. 28 quale strumento fondamentale\nper effettuare la propria vigilanza sul sistema."
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0022",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "Salute e sicurezza",
+      "subcategory": "Organismo di vigilanza",
+      "question": "L’OdV deve ottenere un’autorizzazione preventiva per accedere a una struttura della Scuola?",
+      "options": [
+        "No, ha libero accesso",
+        "Sì, da parte del Rettore",
+        "Sì, da parte del responsabile della struttura",
+        "Sì, da parte del responsabile del servizio di prevenzione e protezione"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "regolamento_del_sistema_di_gestione_per_la_salute_e_la_sicurezza_dei_lavoratori_sul_luogo_di_lavoro.pdf",
+        "page": 18,
+        "line": "10. L’OdV ha libero accesso presso tutte le funzioni e le strutture della Scuola senza necessità di\nautorizzazione preventiva; può richiedere ed ottenere ogni informazione e dato ritenuto"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0023",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "PIAO - Rischi corruttivi e trasparenza",
+      "subcategory": "Ruoli e responsabilità",
+      "question": "Chi predispone la sezione Rischi corruttivi e trasparenza del PIAO e la relazione annuale?",
+      "options": [
+        "Il Responsabile della prevenzione della corruzione e della trasparenza",
+        "Il Nucleo di Valutazione",
+        "L’Ufficio per i Procedimenti Disciplinari",
+        "Gli Organi di indirizzo"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "0.SSSA_PIAO_2026_2028v5.pdf",
+        "page": 36,
+        "line": "predispone la sezione Rischi corruttivi e trasparenza del PIAO e la Relazione annuale\nsegnala eventuali disfunzioni al Nucleo di Valutazione OIV\nverifica l’attuazione e l’efficacia delle misure contenute nella sezione anticorruzione del PIAO\nIl Responsabile della\nprevenzione della corruzione e controlla il rispetto degli adempimenti di pubblicazione in Amministrazione Trasparente\ndella trasparenza"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0024",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "PIAO - Rischi corruttivi e trasparenza",
+      "subcategory": "Ruoli e responsabilità",
+      "question": "Quali soggetti adottano il PIAO che include la sezione Rischi corruttivi e trasparenza?",
+      "options": [
+        "Gli Organi di indirizzo",
+        "Il Responsabile della prevenzione della corruzione e della trasparenza",
+        "L’Ufficio per i Procedimenti Disciplinari",
+        "Il Nucleo di Valutazione"
+      ],
+      "correctIndex": 0,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "0.SSSA_PIAO_2026_2028v5.pdf",
+        "page": 36,
+        "line": "nominano il/la RPCT\ndefiniscono gli obiettivi strategici in materia di prevenzione della corruzione e della trasparenza che costituiscono\ncontenuto necessario del PTPCT – sezione anticorruzione del PIAO\nGli Organi di indirizzo\nadottano il PIAO che include la sezione Rischi corruttivi e trasparenza"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0025",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "PIAO - Rischi corruttivi e trasparenza",
+      "subcategory": "Monitoraggio",
+      "question": "Con quale frequenza è prevista l’attività di monitoraggio della prevenzione della corruzione descritta dal PIAO?",
+      "options": [
+        "Solo a fine triennio",
+        "Ogni anno",
+        "Ogni due anni",
+        "Solo dopo una segnalazione"
+      ],
+      "correctIndex": 1,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "0.SSSA_PIAO_2026_2028v5.pdf",
+        "page": 44,
+        "line": "Annualmente viene svolta una attività di monitoraggio in collaborazione tra il Responsabile\nPCT, l’ufficio di supporto al Responsabile e i/le Responsabili delle strutture della Scuola. Nell’ambito"
+      },
+      "verified": true
+    },
+    {
+      "id": "logica-0026",
+      "type": "knowledge",
+      "macro": "Fonti interne",
+      "category": "PIAO - Rischi corruttivi e trasparenza",
+      "subcategory": "Trasparenza",
+      "question": "Quale procedura è prevista tra gli obiettivi 2026 per i dati pubblicati in Amministrazione Trasparente?",
+      "options": [
+        "Verifica limitata al numero di accessi alla sezione",
+        "Validazione, monitoraggio e valutazione della qualità dei dati",
+        "Cancellazione periodica di tutti i dati pubblicati",
+        "Sostituzione degli obblighi di pubblicazione con comunicazioni interne"
+      ],
+      "correctIndex": 1,
+      "explanation": "Consulta Info per confrontare la risposta con il passaggio originale.",
+      "source": {
+        "document": "0.SSSA_PIAO_2026_2028v5.pdf",
+        "page": 44,
+        "line": "• adozione di una nuova procedura di validazione, monitoraggio, valutazione della\nqualità dei dati pubblicati in Amministrazione Trasparente;"
+      },
+      "verified": true
+    }
+  ]
+}
