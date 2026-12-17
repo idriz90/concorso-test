@@ -130,7 +130,8 @@ const migrationPage = `<!doctype html>
 <title>Aggiorna Concorso test</title>
 <style>body{font:1rem system-ui;max-width:38rem;margin:3rem auto;padding:0 1rem}button{font:inherit;padding:.8rem}p{line-height:1.5}</style>
 <main><h1>Concorso test</h1>
-<p>Premi per controllare la versione pubblicata e scaricare i file se necessario.</p>
+<p>Passa a Online, poi premi Controlla aggiornamenti.</p>
+<button id="network" aria-pressed="false">Offline</button>
 <button id="check">Controlla aggiornamenti</button>
 <p id="status" role="status"></p><a href="./">Torna all’app</a></main>
 <script src="./__aggiorna__.js" defer></script></html>`;
@@ -138,13 +139,26 @@ const migrationPage = `<!doctype html>
 const migrationScript = `
 const button = document.querySelector('#check');
 const status = document.querySelector('#status');
+const network = document.querySelector('#network');
+let online = false;
+network.onclick = () => {
+  online = !online;
+  network.textContent = online ? 'Online' : 'Offline';
+  network.setAttribute('aria-pressed', String(online));
+  status.textContent = '';
+};
 button.onclick = () => {
+  if (!online) {
+    status.textContent = 'Prima rendi Online l’app dal tasto Offline.';
+    return;
+  }
   const worker = navigator.serviceWorker.controller;
   if (!worker) {
     status.textContent = 'Riapri la pagina e riprova.';
     return;
   }
   button.disabled = true;
+  network.disabled = true;
   status.textContent = 'Controllo in corso…';
   const channel = new MessageChannel();
   const timer = setTimeout(() => finish('Il controllo impiega più del previsto. Riprova tra poco.'), 120000);
@@ -152,6 +166,7 @@ button.onclick = () => {
     clearTimeout(timer);
     channel.port1.close();
     button.disabled = false;
+    network.disabled = false;
     if (error) status.textContent = error;
     else location.replace('./');
   }

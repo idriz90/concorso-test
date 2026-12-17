@@ -28,7 +28,7 @@
       <p class="eyebrow">CONCORSO SANT'ANNA</p>
       <h1>Concorso test</h1>
     </div>
-    <div class="top-actions"><button id="updateButton" class="network-button">Controlla aggiornamenti</button><button id="themeButton" class="icon-button" aria-label="Cambia tema">◐</button></div>
+    <div class="top-actions"><button id="networkButton" class="network-button" aria-pressed="false">Offline</button><button id="updateButton" class="network-button">Controlla aggiornamenti</button><button id="themeButton" class="icon-button" aria-label="Cambia tema">◐</button></div>
   </header>
 
   <main>
@@ -67,6 +67,11 @@
         <div><p class="eyebrow">COPERTURA</p><h3>Fonti incluse</h3></div>
       </div>
       <div id="sourceCards" class="source-list"></div>
+      <div id="santannaPackArea">
+        <button id="santannaPackButton" class="secondary-button">Importa pacchetto PDF Sant’Anna</button>
+        <input id="santannaPackInput" type="file" hidden>
+        <p id="santannaPackStatus" role="status"></p>
+      </div>
     </section>
 
     <section id="categoryView" class="view">

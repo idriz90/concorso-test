@@ -1,5 +1,6 @@
 :root{--ink:#071a2b;--muted:#607080;--paper:#f4f6f7;--card:#fff;--line:#dce3e7;--red:#a51d35;--red2:#d14a5f;--green:#16745a;--shadow:0 12px 32px rgba(7,26,43,.08)}
 .source-quote{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:480px){.topbar .top-actions{gap:4px}.topbar .network-button{padding:7px;line-height:1.15}.topbar .icon-button{flex-shrink:0}}
 .source-button{color:var(--red);border-color:currentColor}
 #sourceDialog{width:min(96vw,920px);max-height:94dvh;padding:0 16px 16px}
 .source-toolbar{position:sticky;top:0;background:var(--card);padding:10px 0;z-index:1}

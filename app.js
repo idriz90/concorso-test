@@ -18,6 +18,7 @@ function showView(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===
 function accuracy(){return stats.attempts?Math.round(stats.correct/stats.attempts*100)+'%':'—';}
 
 function renderHome(){
+  $('#santannaPackArea').hidden=state.currentContest!=='santanna';
   $('#questionCount').textContent=state.all.length;
   $('#accuracyHome').textContent=accuracy();
   const categories=[...new Set(state.all.map(q=>q.category))];
@@ -80,6 +81,37 @@ async function sourceFile(contestId,document,file){
       tx.onabort=()=>reject(tx.error || new Error('Accesso al PDF annullato.'));
     });
   }finally{db.close();}
+}
+async function importSantannaPack(file){
+  if(file.size<4 || file.size>25*1024*1024)throw new Error('Dimensione del pacchetto non valida.');
+  const bytes=await file.arrayBuffer();
+  const headerSize=new DataView(bytes).getUint32(0);
+  if(headerSize<2 || headerSize>16384 || 4+headerSize>=bytes.byteLength)throw new Error('Pacchetto Sant’Anna non valido.');
+  const {format,files}=JSON.parse(new TextDecoder().decode(bytes.slice(4,4+headerSize)));
+  const expected=new Set(window.SANTANNA_QUESTION_BANK.questions.map(q=>q.source.document));
+  if(format!=='santanna-pdf-v1' || !Array.isArray(files) || files.length!==expected.size)throw new Error('Il pacchetto non contiene i sei PDF attesi.');
+  let offset=4+headerSize;
+  const records=[];
+  for(const entry of files){
+    const {name,size,sha256}=entry;
+    if(!expected.delete(name) || !Number.isSafeInteger(size) || size<5 || offset+size>bytes.byteLength)throw new Error('Elenco PDF non valido.');
+    const content=bytes.slice(offset,offset+size);
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',content)),byte=>byte.toString(16).padStart(2,'0')).join('');
+    if(hash!==sha256 || new TextDecoder().decode(content.slice(0,5))!=='%PDF-')throw new Error('Il pacchetto è danneggiato.');
+    records.push({contestId:'santanna',document:name,file:new Blob([content],{type:'application/pdf'})});
+    offset+=size;
+  }
+  if(expected.size || offset!==bytes.byteLength)throw new Error('Il pacchetto è incompleto o contiene dati inattesi.');
+  const db=await openDb();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('pdfs','readwrite');
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(tx.error || new Error('Salvataggio dei PDF non riuscito.'));
+      for(const record of records)tx.objectStore('pdfs').put(record);
+    });
+  }finally{db.close();}
+  return records.length;
 }
 async function dbGetQuestions(id){const db=await openDb();return new Promise((resolve,reject)=>{const req=db.transaction('questions').objectStore('questions').get(id);req.onsuccess=()=>resolve(req.result?.questions||[]);req.onerror=()=>reject(req.error);});}
 
@@ -315,16 +347,31 @@ async function init(){
   }
 }
 
+let onlineMode=false;
+function toggleOnline(){
+  onlineMode=!onlineMode;
+  const button=$('#networkButton');
+  button.textContent=onlineMode?'Online':'Offline';
+  button.setAttribute('aria-pressed',String(onlineMode));
+  button.classList.toggle('online',onlineMode);
+  $('#updateStatus').hidden=true;
+}
+
 async function checkUpdates(){
   const button = $('#updateButton');
   const status = $('#updateStatus');
   const worker = navigator.serviceWorker?.controller;
   status.hidden = false;
+  if(!onlineMode){
+    status.textContent='Prima rendi Online l’app dal tasto Offline.';
+    return;
+  }
   if (!worker) {
     status.textContent = 'App offline in preparazione. Riaprila e riprova.';
     return;
   }
   button.disabled = true;
+  $('#networkButton').disabled=true;
   status.textContent = 'Controllo della versione pubblicata…';
   const channel = new MessageChannel();
   let timeout;
@@ -346,6 +393,7 @@ async function checkUpdates(){
     clearTimeout(timeout);
     channel.port1.close();
     button.disabled = false;
+    $('#networkButton').disabled=false;
   }
 }
 
@@ -360,4 +408,19 @@ $('#closeContestDialog').onclick=()=>$('#contestDialog').close();$('#contestForm
 $('#sidebarToggle').onclick=()=>{const open=!$('#contestSidebar').classList.contains('open');$('#contestSidebar').classList.toggle('open',open);$('#sidebarBackdrop').classList.toggle('show',open);};
 $('#sidebarBackdrop').onclick=closeSidebar;
 $('#updateButton').onclick=checkUpdates;
+$('#networkButton').onclick=toggleOnline;
+$('#santannaPackButton').onclick=()=>$('#santannaPackInput').click();
+$('#santannaPackInput').onchange=async event=>{
+  const input=event.currentTarget;
+  const file=input.files[0];
+  if(!file)return;
+  const button=$('#santannaPackButton'),status=$('#santannaPackStatus');
+  button.disabled=true;
+  status.textContent='Verifica e salvataggio dei PDF sul dispositivo…';
+  try{
+    const count=await importSantannaPack(file);
+    status.textContent=`${count} PDF Sant’Anna disponibili offline.`;
+  }catch(error){status.textContent=`Importazione non riuscita. ${error.message}`;}
+  finally{input.value='';button.disabled=false;}
+};
 init().catch(err=>{document.body.innerHTML=`<main><h1>Errore di caricamento</h1><p>${err.message}</p></main>`;});
