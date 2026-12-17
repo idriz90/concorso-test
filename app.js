@@ -43,9 +43,44 @@ async function selectContest(id){
   state.all=state.all.filter(q=>q.verified);loadStats();renderContests();renderHome();showView('homeView');closeSidebar();
 }
 
-function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('quizConcorsi',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('contests'))db.createObjectStore('contests',{keyPath:'id'});if(!db.objectStoreNames.contains('questions'))db.createObjectStore('questions',{keyPath:'contestId'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function openDb(){return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('quizConcorsi',2);
+  req.onupgradeneeded=()=>{
+    const db=req.result;
+    if(!db.objectStoreNames.contains('contests'))db.createObjectStore('contests',{keyPath:'id'});
+    if(!db.objectStoreNames.contains('questions'))db.createObjectStore('questions',{keyPath:'contestId'});
+    if(!db.objectStoreNames.contains('pdfs'))db.createObjectStore('pdfs',{keyPath:['contestId','document']});
+  };
+  req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
+  req.onerror=()=>reject(req.error);
+  req.onblocked=()=>reject(new Error('Chiudi le altre schede di Concorso test e riprova.'));
+});}
 async function dbGetAllContests(){const db=await openDb();return new Promise((resolve,reject)=>{const req=db.transaction('contests').objectStore('contests').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-async function dbSaveContest(contest,questions){const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(['contests','questions'],'readwrite');tx.objectStore('contests').put(contest);tx.objectStore('questions').put({contestId:contest.id,questions});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function dbSaveContest(contest,questions,files){
+  const db=await openDb();
+  try {
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(['contests','questions','pdfs'],'readwrite');
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(tx.error || new Error('Salvataggio annullato.'));
+      tx.objectStore('contests').put(contest);
+      tx.objectStore('questions').put({contestId:contest.id,questions});
+      for(const file of files)tx.objectStore('pdfs').put({contestId:contest.id,document:file.name,file});
+    });
+  }finally{db.close();}
+}
+async function sourceFile(contestId,document,file){
+  const db=await openDb();
+  try {
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('pdfs',file?'readwrite':'readonly');
+      const store=tx.objectStore('pdfs');
+      const request=file?store.put({contestId,document,file}):store.get([contestId,document]);
+      tx.oncomplete=()=>resolve(file || request.result?.file);
+      tx.onabort=()=>reject(tx.error || new Error('Accesso al PDF annullato.'));
+    });
+  }finally{db.close();}
+}
 async function dbGetQuestions(id){const db=await openDb();return new Promise((resolve,reject)=>{const req=db.transaction('questions').objectStore('questions').get(id);req.onsuccess=()=>resolve(req.result?.questions||[]);req.onerror=()=>reject(req.error);});}
 
 function makeId(){return `contest-${Date.now()}-${Math.random().toString(16).slice(2)}`;}
@@ -53,12 +88,15 @@ function cleanLine(text){return text.replace(/\s+/g,' ').trim();}
 function sample(items,count){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,count);}
 
 async function extractPdf(file,pdfjs){
-  const bytes=new Uint8Array(await file.arrayBuffer());const pdf=await pdfjs.getDocument({data:bytes}).promise;const pages=[];
+  const bytes=new Uint8Array(await file.arrayBuffer());const task=pdfjs.getDocument({data:bytes,isEvalSupported:false});const pages=[];
+  try{
+  const pdf=await task.promise;
   for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
     const page=await pdf.getPage(pageNumber);const content=await page.getTextContent();let lines=[],current=[],lastY=null;
     for(const item of content.items){const y=Math.round(item.transform?.[5]||0);if(lastY!==null&&Math.abs(y-lastY)>2&&current.length){lines.push(cleanLine(current.join(' ')));current=[];}current.push(item.str);lastY=y;}if(current.length)lines.push(cleanLine(current.join(' ')));pages.push({page:pageNumber,lines:lines.filter(Boolean)});
   }
   return {filename:file.name,pages};
+  }finally{await task.destroy();}
 }
 
 function buildQuestions(documents,contestId){
@@ -111,7 +149,7 @@ function buildQuestions(documents,contestId){
 async function importContest(event){
   event.preventDefault();const name=$('#contestName').value.trim(),files=[...$('#contestFiles').files];if(!name||!files.length)return;
   const progress=$('#importProgress');progress.hidden=false;$('#contestForm .action-button').disabled=true;
-  try{const pdfjs=await import('./vendor/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdfjs/pdf.worker.min.mjs';const documents=[];for(const file of files)documents.push(await extractPdf(file,pdfjs));const id=makeId(),questions=buildQuestions(documents,id);if(!questions.length)throw new Error('Nessun testo utilizzabile trovato. Il PDF potrebbe essere una scansione.');const contest={id,name,questionCount:questions.length,sourceCount:files.length,createdAt:new Date().toISOString()};await dbSaveContest(contest,questions);state.contests.push(contest);$('#contestDialog').close();$('#contestForm').reset();await selectContest(id);}catch(error){alert(`Importazione non riuscita: ${error.message}`);}finally{progress.hidden=true;$('#contestForm .action-button').disabled=false;}
+  try{if(new Set(files.map(file=>file.name)).size!==files.length)throw new Error('Rinomina i PDF con lo stesso nome.');const pdfjs=await loadPdfJs();const documents=[];for(const file of files)documents.push(await extractPdf(file,pdfjs));const id=makeId(),questions=buildQuestions(documents,id);if(!questions.length)throw new Error('Nessuna domanda verificabile trovata in questi PDF.');const contest={id,name,questionCount:questions.length,sourceCount:files.length,createdAt:new Date().toISOString()};await dbSaveContest(contest,questions,files);state.contests.push(contest);$('#contestDialog').close();$('#contestForm').reset();await selectContest(id);}catch(error){alert(`Importazione non riuscita: ${error.message}`);}finally{progress.hidden=true;$('#contestForm .action-button').disabled=false;}
 }
 
 function startQuiz(mode,category=null){
@@ -145,12 +183,121 @@ function confirmOrNext(){
   const q=state.session[state.index],ok=state.selected===q.correctIndex;state.answered=true;stats.attempts++;
   if(ok){state.correct++;stats.correct++;stats.mistakes=stats.mistakes.filter(id=>id!==q.id);}else if(!stats.mistakes.includes(q.id))stats.mistakes.push(q.id);
   saveStats();$$('.option').forEach((b,i)=>{b.disabled=true;if(i===q.correctIndex)b.classList.add('correct');if(i===state.selected&&!ok)b.classList.add('wrong');});
-  $('#feedback').hidden=false;$('#feedback').innerHTML=ok?'✓ <strong>Risposta corretta.</strong> Apri “i” per verificare la riga originale.':'✕ <strong>Risposta errata.</strong> La risposta corretta è evidenziata. Apri “i” per la fonte.';
+  $('#feedback').hidden=false;$('#feedback').textContent=ok?'✓ Risposta corretta.':'✕ Risposta errata. La risposta corretta è evidenziata.';
   $('#nextButton').textContent=state.index===state.session.length-1?'Vedi risultato':'Prossima domanda';
 }
 
-function showSource(){
-  const q=state.session[state.index];if(!q)return;$('#sourceDocument').textContent=q.source.document;$('#sourcePage').textContent=`Pagina PDF ${q.source.page}`;$('#sourceLine').textContent=q.source.line;$('#sourceDialog').showModal();
+async function loadPdfJs(){
+  const pdfjs=await import('./vendor/pdfjs/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdfjs/pdf.worker.min.mjs',location.href).href;
+  return pdfjs;
+}
+
+function citationItems(items,quote){
+  const normalise=text=>text.normalize('NFKC').replace(/[’‘]/g,"'").replace(/\s+/g,'').toLowerCase();
+  let text='';
+  const spans=[];
+  for(const item of items){
+    if(!item.str || !item.transform)continue;
+    const start=text.length;
+    text+=normalise(item.str);
+    if(text.length>start)spans.push({start,end:text.length,item});
+  }
+  const parts=quote.split('\n').map(normalise).filter(Boolean);
+  const found=new Set();
+  for(const part of parts){
+    const start=text.indexOf(part);
+    if(start===-1 || text.indexOf(part,start+1)!==-1)continue;
+    const end=start+part.length;
+    for(const span of spans)if(span.start>=start && span.end<=end)found.add(span.item);
+  }
+  return [...found];
+}
+
+let sourceRequest=0;
+async function showSource(){
+  const q=state.session[state.index];
+  if(!q)return;
+  const contestId=state.currentContest;
+  const source=q.source;
+  const dialog=$('#sourceDialog');
+  const status=$('#pdfStatus');
+  const picker=$('#sourcePdfInput');
+  const box=$('#pdfViewport');
+  $('#sourceDocument').textContent=source.document;
+  $('#sourcePage').textContent=`Pagina PDF ${source.page}`;
+  $('#sourceLine').textContent=source.line;
+  picker.value='';
+  picker.disabled=false;
+  box.hidden=true;
+  box.replaceChildren();
+  $('#attachPdf').hidden=true;
+  status.textContent='Apertura della pagina…';
+  dialog.showModal();
+  dialog.scrollTop=0;
+  const request=++sourceRequest;
+  const current=()=>dialog.open && request===sourceRequest;
+
+  async function render(file,attach=false){
+    const pdfjs=await loadPdfJs();
+    const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+    try {
+      const pdf=await task.promise;
+      const page=await pdf.getPage(source.page);
+      const {items}=await page.getTextContent();
+      const matches=citationItems(items,source.line).filter(item=>Math.abs(item.transform[1])<.01 && item.width>0);
+      if(attach && !matches.length && file.name!==source.document)throw new Error('Seleziona il PDF originale indicato sopra.');
+      if(!current())return;
+      const view=page.getViewport({scale:1});
+      const viewport=page.getViewport({scale:Math.min(3,1400/view.width)});
+      const canvas=document.createElement('canvas');
+      canvas.setAttribute('aria-label','Pagina originale del PDF');
+      canvas.width=Math.ceil(viewport.width);
+      canvas.height=Math.ceil(viewport.height);
+      const context=canvas.getContext('2d');
+      await page.render({canvasContext:context,viewport}).promise;
+      context.strokeStyle='#c31831';
+      context.lineWidth=Math.max(2,viewport.scale);
+      let firstUnderline=viewport.height;
+      for(const item of matches){
+        const x=item.transform[4],y=item.transform[5]-Math.max(1,item.height*.14);
+        const start=viewport.convertToViewportPoint(x,y);
+        firstUnderline=Math.min(firstUnderline,start[1]);
+        context.beginPath();
+        context.moveTo(...start);
+        context.lineTo(...viewport.convertToViewportPoint(x+item.width,y));
+        context.stroke();
+      }
+      if(!current())return;
+      if(attach)await sourceFile(contestId,source.document,file);
+      if(!current())return;
+      box.replaceChildren(canvas);
+      box.hidden=false;
+      box.scrollTop=matches.length?Math.max(0,firstUnderline*canvas.clientHeight/canvas.height-box.clientHeight/3):0;
+      $('#attachPdf').hidden=true;
+      status.textContent=matches.length?'':'Pagina originale disponibile. Consulta la citazione sotto la pagina per individuare il passaggio.';
+    } finally {await task.destroy();}
+  }
+
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    if(!file || !current())return;
+    picker.disabled=true;
+    try{await render(file,true);}
+    catch(error){if(current())status.textContent=error.message;}
+    finally{if(current()){picker.disabled=false;picker.value='';}}
+  };
+  try{
+    const file=await sourceFile(contestId,source.document);
+    if(!current())return;
+    if(file){await render(file);return;}
+    status.textContent='Collega il PDF una volta per vedere la pagina anche offline.';
+    $('#attachPdf').hidden=false;
+  }catch(error){
+    if(!current())return;
+    status.textContent=`Pagina non disponibile. ${error.message}`;
+    $('#attachPdf').hidden=false;
+  }
 }
 
 function finishQuiz(){

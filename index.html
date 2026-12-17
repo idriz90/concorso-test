@@ -80,7 +80,6 @@
       <div class="quiz-header">
         <button id="closeQuiz" class="icon-button" aria-label="Chiudi">×</button>
         <div class="progress-copy"><span id="quizModeLabel">Test</span><strong><span id="currentNumber">1</span>/<span id="totalNumber">10</span></strong></div>
-        <button id="infoButton" class="icon-button" aria-label="Informazioni sulla fonte">i</button>
       </div>
       <div class="progress-track"><div id="progressBar"></div></div>
       <article class="question-card">
@@ -90,6 +89,7 @@
         <div id="feedback" class="feedback" hidden></div>
       </article>
       <button id="nextButton" class="action-button" disabled>Conferma risposta</button>
+      <button id="infoButton" class="secondary-button source-button">Mostra la fonte</button>
     </section>
 
     <section id="resultView" class="view result-view">
@@ -104,11 +104,14 @@
     </section>
   </main>
 
-  <dialog id="sourceDialog">
-    <form method="dialog"><button class="dialog-close" aria-label="Chiudi">×</button></form>
+  <dialog id="sourceDialog" aria-labelledby="sourceDocument">
+    <form method="dialog" class="source-toolbar"><button class="secondary-button" autofocus>← Indietro al quiz</button></form>
     <p class="eyebrow">FONTE VERIFICATA</p>
     <h3 id="sourceDocument"></h3>
     <p id="sourcePage" class="source-page"></p>
+    <p id="pdfStatus" role="status"></p>
+    <label id="attachPdf" hidden>Collega il PDF originale <input id="sourcePdfInput" type="file" accept="application/pdf,.pdf"></label>
+    <div id="pdfViewport" hidden></div>
     <blockquote id="sourceLine" class="source-quote"></blockquote>
     <p class="dialog-note">Righe originali del PDF a sostegno della risposta corretta.</p>
   </dialog>
